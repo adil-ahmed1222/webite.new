@@ -2,13 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, BriefcaseBusiness, ChevronDown, Compass, FolderKanban, Lightbulb, MessageCircle, Quote, Rocket, ShieldCheck, Wrench } from "lucide-react";
-import type { Course } from "@/data/courses";
 import { learningProjects } from "@/data/projects";
 import type { SiteContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/nexora";
 import { BeamsBackground } from "@/components/ui/beams-background";
 import { HeroVisual } from "./hero";
-import { CourseCard } from "./course-card";
 import { EnquiryForm } from "./enquiry-form";
 import { SectionHeading } from "./page-hero";
 import { ProjectCard } from "./project-card";
@@ -23,9 +21,7 @@ export function Highlights() {
   return <section className="border-y border-border bg-secondary/25"><div className="section-shell grid sm:grid-cols-2 lg:grid-cols-4">{items.map((item, index) => <div key={item} className="flex items-center gap-4 border-b border-border py-7 last:border-b-0 sm:border-b-0 sm:px-6 lg:border-r lg:last:border-r-0"><span className="font-display text-xs text-cyan">0{index + 1}</span><p className="text-sm font-medium text-secondary-foreground">{item}</p></div>)}</div></section>;
 }
 
-export function CoursesSection({ courses }: { courses: Course[] }) {
-  return <section id="programmes" className="relative py-24 sm:py-32"><div className="section-shell"><Reveal><SectionHeading eyebrow="SEVEN PATHS. ONE FUTURE." title={<>Explore the future of <span className="text-gradient">technology.</span></>} description="Discover programmes designed to prepare you for the next generation of intelligent technology." /></Reveal><div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-3">{courses.map((course, index) => <Reveal key={course.slug} delay={(index % 3) * 0.07}><CourseCard course={course} /></Reveal>)}</div><Reveal className="mt-12 text-center"><Link to="/contact" className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-accent">Not sure where to begin? Talk to an advisor <ArrowRight className="size-4 text-cyan" /></Link></Reveal></div></section>;
-}
+export { CoursesSection } from "./course-coverflow";
 
 const reasons = [
   { icon: Wrench, title: "Practical Learning", text: "Learn by building real projects." },
