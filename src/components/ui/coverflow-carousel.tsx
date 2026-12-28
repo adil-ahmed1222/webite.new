@@ -359,7 +359,8 @@ export function CoverflowCarousel({
                   height={800}
                   draggable={false}
                   decoding="async"
-                  fetchPriority={index === selected ? "high" : "auto"}
+                  loading="lazy"
+                  fetchPriority={index === selected ? "high" : "low"}
                   className="pointer-events-none h-full w-full select-none object-cover"
                 />
               </div>

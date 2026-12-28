@@ -9,13 +9,11 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
-import { ChatWidget } from "@/components/nexora/chat-widget";
-import { InitialPreloader } from "@/components/nexora/hero";
 import { PublicShell } from "@/components/nexora/site-shell";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -120,6 +118,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const ChatWidget = lazy(() =>
+  import("@/components/nexora/chat-widget").then((mod) => ({ default: mod.ChatWidget })),
+);
+
+function DeferredChatWidget() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const show = () => setReady(true);
+    const idle = window.requestIdleCallback?.(show, { timeout: 1200 });
+    const timer = idle === undefined ? window.setTimeout(show, 200) : undefined;
+    return () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatWidget />
+    </Suspense>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -137,9 +158,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <InitialPreloader />
       {privateArea ? <Outlet /> : <PublicShell><Outlet /></PublicShell>}
-      {!privateArea && <ChatWidget />}
+      {!privateArea && <DeferredChatWidget />}
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

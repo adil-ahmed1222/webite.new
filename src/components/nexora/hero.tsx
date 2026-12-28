@@ -1,6 +1,6 @@
 import { lazy, useEffect, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, BrainCircuit, ChartNoAxesCombined, Check, MessageCircle, Workflow } from "lucide-react";
 import { whatsappUrl } from "@/lib/nexora";
 import { BeamsBackground } from "@/components/ui/beams-background";
@@ -11,9 +11,21 @@ function SceneFallback() {
 }
 export function HeroVisual() {
   const reduced = useReducedMotion();
+  const [sceneReady, setSceneReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const show = () => { if (!cancelled) setSceneReady(true); };
+    const idle = window.requestIdleCallback?.(show, { timeout: 900 });
+    const timer = idle === undefined ? window.setTimeout(show, 250) : undefined;
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
   return <div className="neural-installation relative mx-auto aspect-square w-full max-w-[640px]">
     <div className="neural-halo absolute inset-[15%] rounded-full" />
-    <ClientOnly fallback={<SceneFallback />}><LazyHeroScene reducedMotion={Boolean(reduced)} /></ClientOnly>
+    {sceneReady ? <ClientOnly fallback={<SceneFallback />}><LazyHeroScene reducedMotion={Boolean(reduced)} /></ClientOnly> : <SceneFallback />}
     <div className="absolute left-[5%] top-[5%] text-[0.58rem] tracking-[0.2em] text-muted-foreground">NEXORA / NEURAL CORE <span className="ml-2 text-cyan">● LIVE</span></div>
     {[{ icon: BrainCircuit, title: "AI INTELLIGENCE", label: "Think beyond boundaries", cls: "right-0 top-[20%]", number: "01" }, { icon: ChartNoAxesCombined, title: "DATA ANALYTICS", label: "Find meaning in complexity", cls: "left-0 bottom-[23%]", number: "02" }, { icon: Workflow, title: "AUTOMATION", label: "Build what comes next", cls: "right-[3%] bottom-[4%]", number: "03" }].map(({icon: Icon, title, label, cls, number}) => <div key={title} className={`neural-panel glass-panel absolute rounded-xl p-3 sm:p-4 ${cls}`}><div className="flex items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-cyan"><Icon className="size-4" /></span><div><p className="text-[0.6rem] font-semibold tracking-[0.12em]">{title}</p><p className="mt-1 hidden text-[0.6rem] text-muted-foreground sm:block">{label}</p></div><span className="ml-2 text-[0.55rem] text-muted-foreground">/{number}</span></div></div>)}
   </div>;
@@ -35,15 +47,4 @@ export function HomeHero() {
     </div>
     <div className="section-shell relative mt-14 flex items-center justify-between border-t border-border/60 pt-6"><p className="text-[0.56rem] font-medium tracking-[0.21em] text-muted-foreground">BUILD THE FUTURE. <span className="text-secondary-foreground">MASTER INTELLIGENCE.</span></p><a href="#programmes" className="inline-flex items-center gap-3 text-[0.55rem] tracking-[0.18em] text-muted-foreground">SCROLL TO EXPLORE <ArrowDown className="size-3 text-cyan" /></a></div>
   </section>;
-}
-export function InitialPreloader() {
-  const reduced = useReducedMotion();
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    if (sessionStorage.getItem("nexora-initialized") || reduced) { setVisible(false); return; }
-    // The application is hydrated and ready; no fabricated loading timer.
-    const frame = requestAnimationFrame(() => { sessionStorage.setItem("nexora-initialized", "true"); setVisible(false); });
-    return () => cancelAnimationFrame(frame);
-  }, [reduced]);
-  return <AnimatePresence>{visible && <motion.div data-testid="initial-preloader" exit={{opacity:0}} transition={{duration:reduced ? 0 : 0.3}} className="fixed inset-0 z-[100] flex items-center justify-center bg-background"><BeamsBackground intensity="low" /><div className="relative w-72 text-center"><div className="relative mx-auto mb-8 flex size-32 items-center justify-center"><div className="absolute inset-0 rounded-full border border-primary/40 animate-orbit" /><div className="absolute inset-3 rounded-full border border-neon/40 animate-loader-pulse" /><NexoraMark className="size-16 text-cyan" /></div><p className="font-display text-xs font-semibold tracking-[0.2em]">INITIALIZING THE FUTURE</p><div className="mt-6 h-px bg-linear-to-r from-electric via-cyan to-neon" /><p className="mt-5 text-[0.55rem] tracking-[0.2em] text-muted-foreground">INTELLIGENCE. INNOVATION. IMPACT.</p></div></motion.div>}</AnimatePresence>;
 }
