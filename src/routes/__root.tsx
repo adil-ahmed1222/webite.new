@@ -14,6 +14,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { InitialPreloader } from "@/components/nexora/preloader";
 import { PublicShell } from "@/components/nexora/site-shell";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -158,6 +159,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <InitialPreloader />
       {privateArea ? <Outlet /> : <PublicShell><Outlet /></PublicShell>}
       {!privateArea && <DeferredChatWidget />}
       <Toaster position="top-center" />

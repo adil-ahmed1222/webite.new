@@ -147,6 +147,11 @@
 .animate-soft-float { animation: soft-float 7s ease-in-out infinite; }
 .animate-orbit { animation: orbit 24s linear infinite; }
 .animate-loader-pulse { animation: loader-pulse 1.4s ease-in-out infinite; }
+.preloader-stage { background: radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--cyan) 16%, transparent), transparent 28%), radial-gradient(circle at 50% 64%, color-mix(in oklab, var(--electric) 12%, transparent), transparent 46%), var(--background); }
+.preloader-arc { background: conic-gradient(from 0deg, transparent 0 58%, var(--cyan) 78%, var(--electric) 90%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: orbit 1.35s linear infinite; }
+.preloader-plate { background: color-mix(in oklab, white 5%, transparent); box-shadow: 0 0 48px color-mix(in oklab, var(--cyan) 28%, transparent); }
+.preloader-meter { height: 3px; width: 11rem; max-width: 70vw; overflow: hidden; border-radius: 999px; background: color-mix(in oklab, white 12%, transparent); }
+.preloader-meter > span { display: block; height: 100%; width: 100%; transform-origin: left center; border-radius: inherit; background: linear-gradient(90deg, var(--electric), var(--cyan) 55%, var(--neon)); box-shadow: 0 0 14px color-mix(in oklab, var(--cyan) 50%, transparent); }
 
 .course-tilt { transform-style: preserve-3d; transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease; }
 .course-tilt:hover { transform: perspective(1100px) rotateX(1.5deg) rotateY(-1.5deg) translateY(-6px); border-color: color-mix(in oklab, var(--primary) 55%, transparent); box-shadow: 0 30px 80px oklch(0.25 0.15 270 / 18%); }
